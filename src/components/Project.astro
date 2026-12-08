@@ -2,71 +2,241 @@
 import type { Project } from "../content.config";
 import Icon from "./Icon.astro";
 
-const { title, description, links } = Astro.props as Project;
+type Props = Project & { index: number };
+
+const { title, description, links, slug, index } = Astro.props;
+const featured = index === 0;
+const accent = ["phosphor", "cyan", "magenta"][index % 3];
 ---
 
+<article
+    class:list={["project-card", `accent-${accent}`, { featured }]}
+    data-project={slug}
+>
+    <span class="project-watermark" aria-hidden="true">
+        {String(index + 1).padStart(2, "0")}
+    </span>
+    <div class="project-topline">
+        <span>PRJ_{String(index + 1).padStart(3, "0")}</span>
+        <span>// {slug}</span>
+    </div>
+    <h3>{title}</h3>
+    <p>{description}</p>
+    {
+        links && (
+            <div class="project-links">
+                {links.github && (
+                    <a
+                        href={links.github}
+                        aria-label={`View ${title} source on GitHub`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <Icon name="github" size={20} />
+                        Source <span aria-hidden="true">↗</span>
+                    </a>
+                )}
+                {links.youTube && (
+                    <a
+                        href={links.youTube}
+                        aria-label={`Watch ${title} demo on YouTube`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <Icon name="youtube" size={20} />
+                        Demo <span aria-hidden="true">↗</span>
+                    </a>
+                )}
+            </div>
+        )
+    }
+</article>
+
 <style>
-    .project {
-        container-type: inline-size;
-        container-name: project;
+    .project-card {
+        --card-accent: var(--phosphor);
+        position: relative;
+        isolation: isolate;
         display: flex;
         flex-direction: column;
-        border: 2px dashed var(--fg);
-        margin: -1px;
-        padding: var(--marginSize);
+        min-inline-size: 0;
+        min-block-size: 22rem;
+        padding: clamp(1.25rem, 1rem + 1vw, 2rem);
+        overflow: clip;
+        border: 1px solid var(--border);
+        background:
+            linear-gradient(135deg, rgb(255 255 255 / 0.025), transparent 50%),
+            var(--surface);
+        transition:
+            translate 180ms ease-out,
+            border-color 180ms ease-out,
+            box-shadow 180ms ease-out;
     }
 
-    .header {
+    .accent-cyan {
+        --card-accent: var(--cyan);
+    }
+
+    .accent-magenta {
+        --card-accent: var(--magenta);
+    }
+
+    .project-card::before,
+    .project-card::after {
+        content: "";
+        position: absolute;
+        z-index: 2;
+        inline-size: 1.25rem;
+        block-size: 1.25rem;
+        border-color: var(--card-accent);
+        border-style: solid;
+        pointer-events: none;
+    }
+
+    .project-card::before {
+        inset-block-start: -1px;
+        inset-inline-start: -1px;
+        border-width: 2px 0 0 2px;
+    }
+
+    .project-card::after {
+        inset-block-end: -1px;
+        inset-inline-end: -1px;
+        border-width: 0 2px 2px 0;
+    }
+
+    .project-card:hover,
+    .project-card:focus-within {
+        z-index: 3;
+        translate: -0.25rem -0.25rem;
+        border-color: var(--card-accent);
+        box-shadow: 0.45rem 0.45rem 0 var(--card-accent);
+    }
+
+    .featured {
+        grid-column: span 2;
+        background:
+            radial-gradient(
+                circle at 85% 75%,
+                rgb(183 255 74 / 0.12),
+                transparent 40%
+            ),
+            repeating-linear-gradient(
+                -45deg,
+                transparent 0 12px,
+                rgb(183 255 74 / 0.025) 12px 13px
+            ),
+            var(--surface);
+    }
+
+    .project-watermark {
+        position: absolute;
+        z-index: -1;
+        inset-inline-end: 0.5rem;
+        inset-block-end: -0.2em;
+        color: var(--card-accent);
+        font-size: clamp(7rem, 5rem + 8vw, 13rem);
+        line-height: 1;
+        opacity: 0.055;
+        pointer-events: none;
+    }
+
+    .project-topline {
         display: flex;
         justify-content: space-between;
-        align-items: center;
-
-        h2 {
-            font-size: clamp(1.5rem, 6cqi, 2.5rem);
-            letter-spacing: -2px;
-        }
+        gap: 1rem;
+        margin-block-end: clamp(2.5rem, 2rem + 3vw, 5rem);
+        color: var(--card-accent);
+        font-size: 0.625rem;
+        letter-spacing: 0.06em;
     }
 
-    .links {
-        display: flex;
-        gap: 11px;
-        align-items: center;
+    .project-topline span:last-child {
+        min-inline-size: 0;
+        overflow: hidden;
+        color: var(--muted);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    h3 {
+        position: relative;
+        color: var(--fg);
+        font-size: clamp(1.8rem, 1.2rem + 2.5vw, 3.75rem);
+        line-height: 1;
+        letter-spacing: -0.055em;
+        text-wrap: balance;
     }
 
     p {
-        font-size: clamp(1rem, 4cqi, 1.5rem);
-        line-height: 1.4;
+        position: relative;
+        max-inline-size: 58ch;
+        margin-block-start: 1rem;
+        color: var(--muted);
+        font-size: 0.875rem;
+        line-height: 1.65;
+    }
+
+    .project-links {
+        position: relative;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-block-start: auto;
+        padding-block-start: 1.5rem;
+    }
+
+    .project-links a {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-block-size: 2.75rem;
+        padding: 0.5rem 0.75rem;
+        border: 1px solid var(--border);
+        color: var(--card-accent);
+        font-size: 0.6875rem;
+        letter-spacing: 0.05em;
+        text-decoration: none;
+        text-transform: uppercase;
+    }
+
+    .project-links a:hover {
+        border-color: var(--card-accent);
+        background: var(--card-accent);
+        color: var(--ink);
+    }
+
+    @container (inline-size > 38rem) {
+        .featured h3 {
+            font-size: clamp(2.5rem, 6cqi, 5rem);
+        }
+    }
+
+    @media (max-width: 40rem) {
+        .featured {
+            grid-column: auto;
+        }
+
+        .project-card {
+            min-block-size: 20rem;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .project-card {
+            transition: border-color 180ms ease-out;
+        }
+
+        .project-card:hover,
+        .project-card:focus-within {
+            translate: 0;
+        }
+    }
+
+    @media (forced-colors: active) {
+        .project-card:hover,
+        .project-card:focus-within {
+            box-shadow: none;
+        }
     }
 </style>
-
-<div class="project">
-    <div class="header">
-        <h2>{title}</h2>
-        {
-            links && (
-                <div class="links">
-                    {links.github && (
-                        <a
-                            href={links.github}
-                            aria-label={`View ${title} on GitHub`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            <Icon name="github" />
-                        </a>
-                    )}
-                    {links.youTube && (
-                        <a
-                            href={links.youTube}
-                            aria-label={`Watch ${title} demo on YouTube`}
-                            rel="noopener noreferrer"
-                        >
-                            <Icon name="youtube" />
-                        </a>
-                    )}
-                </div>
-            )
-        }
-    </div>
-    <p>{description}</p>
-</div>

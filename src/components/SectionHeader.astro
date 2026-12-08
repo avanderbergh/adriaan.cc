@@ -1,0 +1,73 @@
+---
+interface Props {
+    id?: string;
+    index: string;
+    eyebrow: string;
+    title: string;
+    description?: string;
+}
+
+const { id, index, eyebrow, title, description } = Astro.props;
+---
+
+<header class="section-header">
+    <p class="section-kicker"><span>[{index}]</span> {eyebrow}</p>
+    <h2 id={id}>{title}<span aria-hidden="true">_</span></h2>
+    {description && <p class="section-description">{description}</p>}
+</header>
+
+<style>
+    .section-header {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(15rem, 0.55fr);
+        align-items: end;
+        gap: 1rem 3rem;
+        margin-block-end: clamp(2.5rem, 2rem + 3vw, 5rem);
+    }
+
+    .section-kicker {
+        grid-column: 1 / -1;
+        color: var(--section-accent);
+        font-size: 0.75rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+    }
+
+    .section-kicker span {
+        color: var(--muted);
+    }
+
+    h2 {
+        max-inline-size: 18ch;
+        color: var(--fg);
+        font-size: clamp(2.5rem, 1.5rem + 4vw, 6.25rem);
+        line-height: 0.95;
+        letter-spacing: -0.065em;
+        text-wrap: balance;
+        text-transform: uppercase;
+    }
+
+    h2 span {
+        color: var(--section-accent);
+    }
+
+    .section-description {
+        max-inline-size: 48ch;
+        padding-inline-start: 1rem;
+        border-inline-start: 1px solid var(--section-accent);
+        color: var(--muted);
+        font-size: 0.875rem;
+        line-height: 1.65;
+    }
+
+    @media (max-width: 48rem) {
+        .section-header {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .section-description {
+            padding: 0;
+            border: 0;
+        }
+    }
+</style>

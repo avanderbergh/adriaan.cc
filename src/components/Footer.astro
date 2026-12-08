@@ -1,7 +1,132 @@
-<footer>♥ Adriaan van der Bergh ♥</footer>
+---
+import Icon from "./Icon.astro";
+
+interface Contact {
+    type: "linkedin" | "github";
+    url: string;
+}
+
+interface Props {
+    contacts: Contact[];
+}
+
+const { contacts } = Astro.props;
+---
+
+<footer class="site-footer">
+    <div class="footer-main">
+        <p class="footer-kicker">
+            END OF TRANSMISSION // START OF A CONVERSATION
+        </p>
+        <h2>STAY HUMAN<span aria-hidden="true">.</span></h2>
+        <div class="footer-links">
+            {
+                contacts.map(({ type, url }) => (
+                    <a href={url} target="_blank" rel="noopener noreferrer">
+                        <Icon name={type} size={22} />
+                        {type === "github" ? "GitHub" : "LinkedIn"}
+                        <span aria-hidden="true">↗</span>
+                    </a>
+                ))
+            }
+            <a class="reboot" href="#top"
+                >Reboot <span aria-hidden="true">↑</span></a
+            >
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span>© {new Date().getFullYear()} ADRIAAN VAN DER BERGH</span>
+        <span>NO COOKIES // NO TRACKERS // JUST SIGNAL</span>
+        <span>MADE OF PIXELS + CURIOSITY</span>
+    </div>
+</footer>
 
 <style>
-    footer {
-        margin: var(--marginSize);
+    .site-footer {
+        position: relative;
+        overflow: clip;
+        background:
+            radial-gradient(
+                circle at 50% 100%,
+                rgb(183 255 74 / 0.12),
+                transparent 45%
+            ),
+            var(--ink);
+    }
+
+    .footer-main {
+        inline-size: min(100%, var(--max-width));
+        margin-inline: auto;
+        padding: var(--section-space) var(--gutter);
+    }
+
+    .footer-kicker {
+        color: var(--magenta);
+        font-size: 0.6875rem;
+        letter-spacing: 0.12em;
+    }
+
+    h2 {
+        margin-block: 1.5rem 2rem;
+        color: var(--phosphor);
+        font-size: clamp(3rem, 1rem + 8vw, 7.5rem);
+        line-height: 0.9;
+        letter-spacing: -0.08em;
+        text-shadow: 0.035em 0.035em 0 var(--magenta);
+    }
+
+    h2 span {
+        color: var(--cyan);
+    }
+
+    .footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+
+    .footer-links a {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.65rem;
+        min-block-size: 3rem;
+        padding: 0.65rem 0.9rem;
+        border: 1px solid var(--border);
+        color: var(--fg);
+        font-size: 0.75rem;
+        text-decoration: none;
+        text-transform: uppercase;
+    }
+
+    .footer-links a:hover {
+        border-color: var(--phosphor);
+        color: var(--phosphor);
+    }
+
+    .footer-links .reboot {
+        margin-inline-start: auto;
+        border-color: var(--magenta);
+        color: var(--magenta);
+    }
+
+    .footer-bottom {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem 2rem;
+        padding: 1rem var(--gutter);
+        border-block-start: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 0.5625rem;
+        letter-spacing: 0.06em;
+    }
+
+    @media (max-width: 48rem) {
+        .footer-links .reboot {
+            margin-inline-start: 0;
+        }
+
+        .footer-bottom {
+            flex-direction: column;
+        }
     }
 </style>

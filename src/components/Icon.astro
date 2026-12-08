@@ -3,9 +3,10 @@ type IconName = "youtube" | "github" | "linkedin";
 
 interface Props {
     name: IconName;
+    size?: number;
 }
 
-const { name } = Astro.props;
+const { name, size = 24 } = Astro.props;
 
 const paths: Record<IconName, string[]> = {
     github: [
@@ -19,26 +20,20 @@ const paths: Record<IconName, string[]> = {
         "M3 21V8.06687H5.87642V21H3ZM3 5.82737V3H5.87642V5.82737H3Z",
     ],
 };
-
-const size = 33;
 ---
 
 <svg
     width={size}
     height={size}
     viewBox="0 0 24 24"
-    fill="none"
+    fill="currentColor"
     xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+    focusable="false"
 >
     {
         paths[name].map((d) => (
             <path d={d} fill-rule="evenodd" clip-rule="evenodd" />
         ))
     }
-
-    <style>
-        path {
-            fill: var(--fg);
-        }
-    </style>
 </svg>
