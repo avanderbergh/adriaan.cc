@@ -1,6 +1,7 @@
 ---
 import BaseHead from "@components/BaseHead.astro";
 import "@styles/global.css";
+import { palette } from "@styles/palette";
 
 interface Props {
     title: string;
@@ -8,31 +9,41 @@ interface Props {
     image: string;
 }
 
-const bg = "#eeeeee";
-const fg = "#444444";
-const marginSize = "22px";
-
 const { title, description, image } = Astro.props;
+const themeVariables = [
+    `--bg: ${palette.background}`,
+    `--surface: ${palette.surface}`,
+    `--raised: ${palette.raised}`,
+    `--fg: ${palette.text}`,
+    `--muted: ${palette.muted}`,
+    `--phosphor: ${palette.phosphor}`,
+    `--cyan: ${palette.cyan}`,
+    `--magenta: ${palette.magenta}`,
+    `--amber: ${palette.amber}`,
+    `--ink: ${palette.ink}`,
+    `--grid: ${palette.grid}`,
+    `--border: ${palette.border}`,
+].join("; ");
 ---
 
-<html lang="en">
+<html lang="en" style={themeVariables}>
     <BaseHead title={title} description={description} image={image} />
-    <style define:vars={{ bg, fg, marginSize }}>
-        body {
-            height: calc(100vh - var(--marginSize));
-            background: var(--bg);
-            color: var(--fg);
-        }
-
-        .container {
-            display: grid;
-            justify-items: center;
+    <style>
+        :root {
+            color-scheme: dark;
+            --font-mono: "DepartureMono", "Courier New", monospace;
+            --gutter: clamp(1rem, 0.5rem + 2vw, 3rem);
+            --section-space: clamp(5rem, 3rem + 7vw, 10rem);
+            --max-width: 90rem;
         }
     </style>
 
     <body>
-        <div class="container">
-            <slot />
+        <a class="skip-link" href="#content">Skip to main content</a>
+        <div class="site-chrome" aria-hidden="true">
+            <div class="scanlines"></div>
+            <div class="vignette"></div>
         </div>
+        <slot />
     </body>
 </html>

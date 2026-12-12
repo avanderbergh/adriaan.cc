@@ -2,18 +2,15 @@
 import BaseLayout from "@layouts/BaseLayout.astro";
 import "@styles/global.css";
 
-import { Image } from "astro:assets";
-import adriaan from "@images/adriaan.png";
 import { Content as Intro } from "@data/intro.md";
-import Center from "@components/Center.astro";
 import { getCollection } from "astro:content";
 import Experience from "@components/Experience.astro";
 import Project from "@components/Project.astro";
 import Page from "@components/Page.astro";
 import Navbar from "@components/Navbar.astro";
 import Education from "@components/Education.astro";
-import Icon from "@components/Icon.astro";
 import Footer from "@components/Footer.astro";
+import Hero from "@components/Hero.astro";
 
 const experience = (await getCollection("experience")).sort(
     (a, b) =>
@@ -23,78 +20,402 @@ const projects = (await getCollection("projects")).sort(
     (a, b) => a.data.order - b.data.order,
 );
 const education = await getCollection("education");
-const contacts = await getCollection("contacts");
+const contacts = (await getCollection("contacts")).map(({ data }) => data);
 
-const title = "Adriaan.cc";
+const title = "Adriaan van der Bergh — Developer, Educator, Tinkerer";
 const description =
-    "Adriaan van der Bergh is a developer, educator, and innovator passionate about human-centered technology. His personal website showcases his extensive experience in building educational tools, creative coding projects, and meaningful learning experiences, with a focus on bridging the gap between technology and real-world human needs. Explore his projects, professional journey, and dedication to making tech accessible and impactful.";
-const image = "images/adriaan_og.png";
+    "Adriaan van der Bergh builds human-centered technology, open-source tools, and meaningful learning experiences. Explore his projects, professional journey, and experiments in code and education.";
+const image = "/images/adriaan_og.png";
 ---
 
 <BaseLayout title={title} description={description} image={image}>
     <Navbar />
-    <Page id="about" title={title} color="white" rotation={1}>
-        <Center>
-            <Image
-                src={adriaan}
-                alt="Adriaan van der Bergh"
-                loading="eager"
-                style={{
-                    opacity: 0.7,
-                    width: "100%",
-                    objectFit: "contain",
-                }}
-            />
-            <div class="contacts">
+
+    <main>
+        <Hero contacts={contacts} />
+
+        <div class="signal-strip">
+            <p class="visually-hidden">
+                Human-centered technology, open source, education, creative
+                code, and artificial intelligence with human agency.
+            </p>
+            <div class="signal-track ambient" aria-hidden="true">
                 {
-                    contacts.map(({ data: { type, url } }) => (
-                        <a href={url} target="_blank" aria-label={type}>
-                            <Icon name={type} />
-                        </a>
+                    [0, 1].map(() => (
+                        <div class="signal-group">
+                            <>
+                                <span>HUMAN-CENTERED TECH</span>
+                                <i>✦</i>
+                            </>
+                            <>
+                                <span>OPEN SOURCE</span>
+                                <i>✦</i>
+                            </>
+                            <>
+                                <span>EDUCATION</span>
+                                <i>✦</i>
+                            </>
+                            <>
+                                <span>CREATIVE CODE</span>
+                                <i>✦</i>
+                            </>
+                            <>
+                                <span>AI WITH HUMAN AGENCY</span>
+                                <i>✦</i>
+                            </>
+                        </div>
                     ))
                 }
             </div>
-        </Center>
-
-        <section class="intro">
-            <Intro />
-        </section>
-    </Page>
-
-    <Page id="education" color="canary" title="Education" rotation={1}>
-        {education.map(({ data }) => <Education {...data} />)}
-    </Page>
-
-    <Page id="experience" color="pink" title="Experience" rotation={-1}>
-        {experience.map(({ data }) => <Experience {...data} />)}
-    </Page>
-
-    <Page id="projects" color="blue" title="Projects" rotation={0.8}>
-        <div class="projects-grid">
-            {projects.map(({ data }) => <Project {...data} />)}
         </div>
-    </Page>
 
-    <Footer />
+        <Page
+            id="about"
+            index="01"
+            eyebrow="Operator profile"
+            title="Human in the loop."
+            accent="phosphor"
+            description="Technology should expand human agency, not flatten it. Curiosity, depth, and useful outcomes lead; the tools follow."
+        >
+            <div class="about-grid">
+                <p class="about-command" aria-hidden="true">
+                    adriaan@mainframe:~$ whoami --human
+                </p>
+                <section class="intro" aria-label="Introduction">
+                    <Intro />
+                </section>
+                <aside class="principles" aria-label="Operating principles">
+                    <p class="principles-title">// OPERATING PRINCIPLES</p>
+                    <ol role="list">
+                        <li>
+                            <span>01</span><strong>Depth over noise.</strong><p>
+                                Understand the thing. Then make it useful.
+                            </p>
+                        </li>
+                        <li>
+                            <span>02</span><strong>People over metrics.</strong
+                            ><p>
+                                Build for real needs, not engagement theatre.
+                            </p>
+                        </li>
+                        <li>
+                            <span>03</span><strong
+                                >Curiosity over certainty.</strong
+                            ><p>Experiment, inspect, learn, repeat.</p>
+                        </li>
+                    </ol>
+                </aside>
+            </div>
+        </Page>
+
+        <Page
+            id="projects"
+            index="02"
+            eyebrow="Selected builds"
+            title="Experiments in the machine."
+            accent="cyan"
+            description="Open-source runtimes, learning platforms, VR experiments, and tools built to make technology more useful and more fun."
+        >
+            <div class="collection-bar">
+                <span>{projects.length} PROJECT FILES RECOVERED</span>
+                <span>SOURCE + FIELD RECORDINGS</span>
+            </div>
+            <div class="projects-grid">
+                {
+                    projects.map(({ data }, index) => (
+                        <Project {...data} index={index} />
+                    ))
+                }
+            </div>
+        </Page>
+
+        <Page
+            id="experience"
+            index="03"
+            eyebrow="Career log"
+            title="Along the signal path."
+            accent="magenta"
+            description="From IT support and classrooms to education platforms, e-commerce systems, and agentic engineering workflows."
+        >
+            <div class="experience-controls">
+                <span>OPEN A ROLE TO READ ITS TRANSCRIPT</span>
+                <button
+                    type="button"
+                    data-expand-all
+                    aria-expanded="false"
+                    hidden
+                >
+                    Expand all logs
+                </button>
+            </div>
+            <div class="experience-list">
+                {
+                    experience.map(({ data }, index) => (
+                        <Experience {...data} index={index} />
+                    ))
+                }
+            </div>
+        </Page>
+
+        <Page
+            id="education"
+            index="04"
+            eyebrow="Education archive"
+            title="Learning. Teaching. Repeat."
+            accent="amber"
+            description="Formal study in international education, educational technology, computer science, and teaching."
+        >
+            <div class="education-grid">
+                {
+                    education.map(({ data }, index) => (
+                        <Education {...data} index={index} />
+                    ))
+                }
+            </div>
+        </Page>
+    </main>
+
+    <Footer contacts={contacts} />
+
+    <script>
+        const expandButton =
+            document.querySelector<HTMLButtonElement>("[data-expand-all]");
+        const details = Array.from(
+            document.querySelectorAll<HTMLDetailsElement>(
+                "#experience details",
+            ),
+        );
+
+        if (expandButton) {
+            const syncButton = () => {
+                const expanded = details.every((item) => item.open);
+                expandButton.setAttribute("aria-expanded", String(expanded));
+                expandButton.textContent = expanded
+                    ? "Collapse all logs"
+                    : "Expand all logs";
+            };
+
+            expandButton.hidden = false;
+            expandButton.addEventListener("click", () => {
+                const expanded =
+                    expandButton.getAttribute("aria-expanded") === "true";
+                details.forEach((item) => {
+                    item.open = !expanded;
+                });
+                syncButton();
+            });
+            document.addEventListener(
+                "toggle",
+                (event) => {
+                    if (event.target instanceof HTMLDetailsElement)
+                        syncButton();
+                },
+                { capture: true },
+            );
+            syncButton();
+        }
+    </script>
 
     <style>
-        .intro {
-            margin-top: calc(var(--marginSize) * 3);
-            p {
-                margin: var(--marginSize) 0;
+        .signal-strip {
+            overflow: clip;
+            border-block-end: 1px solid var(--magenta);
+            background: var(--magenta);
+            color: var(--ink);
+        }
+
+        .signal-track {
+            display: flex;
+            inline-size: max-content;
+            animation: signal-scroll 28s linear infinite;
+        }
+
+        .signal-group {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            padding: 0.85rem 2rem 0.85rem 0;
+            font-size: 0.75rem;
+            letter-spacing: 0.08em;
+            white-space: nowrap;
+        }
+
+        .signal-group span:first-child {
+            margin-inline-start: 2rem;
+        }
+
+        .signal-group i {
+            font-style: normal;
+        }
+
+        @keyframes signal-scroll {
+            to {
+                transform: translateX(-50%);
             }
         }
 
-        .contacts {
-            margin: var(--marginSize);
+        .about-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.35fr) minmax(18rem, 0.65fr);
+            gap: clamp(2rem, 5vw, 6rem);
+        }
+
+        .about-command {
+            grid-column: 1 / -1;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            background: var(--ink);
+            color: var(--phosphor);
+            font-size: 0.75rem;
+        }
+
+        .about-command::after {
+            content: " ▮";
+            color: var(--magenta);
+        }
+
+        .intro {
+            max-inline-size: 72ch;
+        }
+
+        .intro :global(p) {
+            color: var(--muted);
+            font-size: clamp(1rem, 0.9rem + 0.3vw, 1.125rem);
+            line-height: 1.75;
+        }
+
+        .intro :global(p + p) {
+            margin-block-start: 1.5rem;
+        }
+
+        .intro :global(p:first-child) {
+            color: var(--fg);
+        }
+
+        .intro :global(p:first-child::first-letter) {
+            color: var(--phosphor);
+        }
+
+        .principles {
+            align-self: start;
+            padding: 1.25rem;
+            border-block-start: 2px solid var(--phosphor);
+            background: var(--surface);
+            box-shadow: 0.5rem 0.5rem 0 rgb(183 255 74 / 0.08);
+        }
+
+        .principles-title {
+            color: var(--phosphor);
+            font-size: 0.6875rem;
+            letter-spacing: 0.08em;
+        }
+
+        .principles ol {
+            display: grid;
+            gap: 1.5rem;
+            padding: 0;
+            margin-block-start: 1.5rem;
+            list-style: none;
+        }
+
+        .principles li {
+            display: grid;
+            grid-template-columns: 1.75rem minmax(0, 1fr);
+            gap: 0.2rem 0.5rem;
+        }
+
+        .principles li > span {
+            grid-row: span 2;
+            color: var(--magenta);
+            font-size: 0.6875rem;
+        }
+
+        .principles strong {
+            color: var(--fg);
+            font-size: 0.875rem;
+            font-weight: 400;
+            text-transform: uppercase;
+        }
+
+        .principles li p {
+            color: var(--muted);
+            font-size: 0.75rem;
+            line-height: 1.55;
+        }
+
+        .collection-bar,
+        .experience-controls {
             display: flex;
-            justify-content: center;
+            align-items: center;
+            justify-content: space-between;
             gap: 1rem;
+            margin-block-end: 1rem;
+            color: var(--muted);
+            font-size: 0.625rem;
+            letter-spacing: 0.06em;
         }
 
         .projects-grid {
+            container: projects / inline-size;
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+        }
+
+        .experience-controls {
+            min-block-size: 3.5rem;
+            padding-block-end: 1rem;
+        }
+
+        .experience-controls button {
+            min-block-size: 2.75rem;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--magenta);
+            background: transparent;
+            color: var(--magenta);
+            font-size: 0.6875rem;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .experience-controls button:hover {
+            background: var(--magenta);
+            color: var(--ink);
+        }
+
+        .education-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+        }
+
+        @media (min-width: 75rem) {
+            .projects-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 54rem) {
+            .about-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .principles {
+                max-inline-size: 42rem;
+            }
+        }
+
+        @media (max-width: 40rem) {
+            .projects-grid,
+            .education-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .collection-bar,
+            .experience-controls {
+                align-items: flex-start;
+                flex-direction: column;
+            }
         }
     </style>
 </BaseLayout>

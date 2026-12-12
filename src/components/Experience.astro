@@ -1,66 +1,243 @@
 ---
 import type { Experience } from "src/content.config";
 
-type Props = Experience;
+type Props = Experience & { index: number };
 
-const { company, title, description, start, end, url, location } = Astro.props;
+const { company, title, description, start, end, url, location, index } =
+    Astro.props;
+const current = !end;
 ---
 
-<div class="container">
-    <div class="heading">
-        <h2>{title}</h2>
-
-        <h3>
-            {
-                url ? (
-                    <a href={url} target="_blank" rel="noopener noreferrer">
-                        {company}
-                    </a>
-                ) : (
-                    company
-                )
-            }
-        </h3>
+<article class:list={["job", { current }]}>
+    <div class="job-sequence" aria-hidden="true">
+        <span>{String(index + 1).padStart(2, "0")}</span>
+        <i></i>
     </div>
-    <div class="heading">
-        <p>
-            {location}
-        </p>
-
-        <p>{start} - {end || "present"}</p>
+    <div class="job-content">
+        <div class="job-heading">
+            <div>
+                <p class="company">
+                    {
+                        url ? (
+                            <a
+                                href={url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                {company} <span aria-hidden="true">↗</span>
+                            </a>
+                        ) : (
+                            company
+                        )
+                    }
+                </p>
+                <h3>{title}</h3>
+            </div>
+            <div class="job-meta">
+                {current && <span class="current-badge">CURRENT THREAD</span>}
+                <span>{location}</span>
+                <time>{start} — {end || "NOW"}</time>
+            </div>
+        </div>
+        <details open={current}>
+            <summary>
+                <span class="closed-label">Open role transcript</span>
+                <span class="open-label">Close role transcript</span>
+            </summary>
+            <ul role="list">
+                {description.map((item) => <li>{item}</li>)}
+            </ul>
+        </details>
     </div>
-    <ul>
-        {description.map((d: string) => <li>{d}</li>)}
-    </ul>
-</div>
+</article>
 
 <style>
-    .container {
+    .job {
+        position: relative;
         display: grid;
-        gap: 8px;
-        border: dashed 2px var(--fg);
-        margin: -1px;
-        padding: var(--marginSize);
+        grid-template-columns: 4rem minmax(0, 1fr);
+        gap: clamp(1rem, 2vw, 2rem);
+        padding-block: 2rem;
+        border-block-start: 1px solid rgb(63 123 80 / 0.55);
     }
 
-    .heading {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-        gap: 8px;
+    .job:last-child {
+        border-block-end: 1px solid rgb(63 123 80 / 0.55);
     }
 
-    a {
+    .job-sequence {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+        color: var(--muted);
+        font-size: 0.75rem;
+    }
+
+    .job-sequence i {
+        inline-size: 1px;
+        block-size: 100%;
+        min-block-size: 3rem;
+        background: linear-gradient(var(--border), transparent);
+    }
+
+    .current .job-sequence span {
+        color: var(--magenta);
+        text-shadow: 0 0 0.8rem rgb(255 91 220 / 0.55);
+    }
+
+    .current .job-sequence i {
+        inline-size: 2px;
+        background: linear-gradient(var(--magenta), transparent);
+    }
+
+    .job-content {
+        min-inline-size: 0;
+    }
+
+    .job-heading {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 1rem 2rem;
+    }
+
+    .company {
+        margin-block-end: 0.65rem;
+        color: var(--cyan);
+        font-size: 0.8125rem;
+        letter-spacing: 0.04em;
+    }
+
+    .company a {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        min-block-size: 2.75rem;
+        text-decoration: none;
+    }
+
+    .company a:hover {
+        color: var(--phosphor);
+        text-decoration: underline;
+    }
+
+    h3 {
+        max-inline-size: 34ch;
         color: var(--fg);
-        text-decoration: underline dashed;
+        font-size: clamp(1.4rem, 1.1rem + 1.4vw, 2.5rem);
+        line-height: 1.08;
+        letter-spacing: -0.04em;
+        text-wrap: balance;
+    }
+
+    .job-meta {
+        display: flex;
+        flex-direction: column;
+        align-items: end;
+        gap: 0.25rem;
+        color: var(--muted);
+        font-size: 0.6875rem;
+        text-align: end;
+    }
+
+    .job-meta time {
+        color: var(--phosphor);
+        white-space: nowrap;
+    }
+
+    .current-badge {
+        margin-block-end: 0.25rem;
+        padding: 0.2rem 0.4rem;
+        background: var(--magenta);
+        color: var(--ink);
+        font-size: 0.5625rem;
+        letter-spacing: 0.06em;
+    }
+
+    details {
+        margin-block-start: 1.25rem;
+    }
+
+    summary {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        inline-size: fit-content;
+        min-block-size: 2.75rem;
+        color: var(--muted);
+        font-size: 0.6875rem;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        cursor: pointer;
+        list-style: none;
+    }
+
+    summary::-webkit-details-marker {
+        display: none;
+    }
+
+    summary::before {
+        content: "[+]";
+        color: var(--magenta);
+    }
+
+    details[open] summary::before {
+        content: "[−]";
+    }
+
+    summary:hover {
+        color: var(--fg);
+    }
+
+    .open-label,
+    details[open] .closed-label {
+        display: none;
+    }
+
+    details[open] .open-label {
+        display: inline;
     }
 
     ul {
-        list-style: "▷";
-        margin-top: var(--marginSize);
-        padding: 11px 0;
+        display: grid;
+        gap: 0.75rem;
+        max-inline-size: 78ch;
+        padding: 0.75rem 0 0.5rem;
+        list-style: none;
     }
 
-    li:not(:last-of-type) {
-        margin-bottom: 11px;
+    li {
+        position: relative;
+        padding-inline-start: 1.25rem;
+        color: var(--muted);
+        font-size: 0.875rem;
+        line-height: 1.65;
+    }
+
+    li::before {
+        content: ">";
+        position: absolute;
+        inset-inline-start: 0;
+        color: var(--phosphor);
+    }
+
+    @media (max-width: 48rem) {
+        .job {
+            grid-template-columns: 2rem minmax(0, 1fr);
+            gap: 0.75rem;
+        }
+
+        .job-heading {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .job-meta {
+            align-items: start;
+            text-align: start;
+        }
+
+        .job-meta time {
+            white-space: normal;
+        }
     }
 </style>

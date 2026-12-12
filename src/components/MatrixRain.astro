@@ -1,0 +1,182 @@
+<div class="matrix-field" aria-hidden="true">
+    <canvas data-matrix></canvas>
+    <div class="grid-horizon ambient"></div>
+</div>
+
+<script>
+    const canvas = document.querySelector<HTMLCanvasElement>("[data-matrix]");
+    const context = canvas?.getContext("2d");
+    const motionButton = document.querySelector<HTMLButtonElement>(
+        "[data-motion-toggle]",
+    );
+    const motionLabel = document.querySelector<HTMLElement>(
+        "[data-motion-label]",
+    );
+
+    if (canvas && context) {
+        const field = canvas.parentElement;
+        const hero = canvas.closest("section");
+        const reducedMotion = window.matchMedia(
+            "(prefers-reduced-motion: reduce)",
+        );
+        const glyphs = "アイウエオカキクケコサシスセソ0123456789ABCDEF";
+        const fontSize = 18;
+        let drops: number[] = [];
+        let frame = 0;
+        let previousTime = 0;
+        let visible = true;
+        let motionOn = document.documentElement.dataset.motion !== "off";
+
+        const resize = () => {
+            if (!field) return;
+            const bounds = field.getBoundingClientRect();
+            const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+            canvas.width = Math.max(1, Math.floor(bounds.width * ratio));
+            canvas.height = Math.max(1, Math.floor(bounds.height * ratio));
+            canvas.style.width = `${bounds.width}px`;
+            canvas.style.height = `${bounds.height}px`;
+            context.setTransform(ratio, 0, 0, ratio, 0, 0);
+            context.fillStyle = "#030705";
+            context.fillRect(0, 0, bounds.width, bounds.height);
+            drops = Array.from(
+                { length: Math.ceil(bounds.width / fontSize) },
+                () => Math.random() * -60,
+            );
+            for (let index = 0; index < 12; index += 1) draw();
+        };
+
+        const draw = () => {
+            if (!field) return;
+            const width = field.clientWidth;
+            const height = field.clientHeight;
+            context.fillStyle = "rgba(3, 7, 5, 0.14)";
+            context.fillRect(0, 0, width, height);
+            context.font = `${fontSize}px DepartureMono, monospace`;
+
+            drops.forEach((drop, index) => {
+                const glyph = glyphs[Math.floor(Math.random() * glyphs.length)];
+                const x = index * fontSize;
+                const y = drop * fontSize;
+                const head = Math.random() > 0.975;
+                context.fillStyle = head ? "#e8f8e8" : "#66d841";
+                context.globalAlpha = head ? 0.9 : 0.58;
+                context.fillText(glyph, x, y);
+                if (y > height && Math.random() > 0.975) drops[index] = 0;
+                else drops[index] = drop + 0.55;
+            });
+            context.globalAlpha = 1;
+        };
+
+        const loop = (time: number) => {
+            if (!motionOn || !visible || document.hidden) {
+                frame = 0;
+                return;
+            }
+            if (time - previousTime > 66) {
+                draw();
+                previousTime = time;
+            }
+            frame = requestAnimationFrame(loop);
+        };
+
+        const updatePlayback = () => {
+            if (frame) cancelAnimationFrame(frame);
+            frame = 0;
+            if (motionOn && visible && !document.hidden) {
+                frame = requestAnimationFrame(loop);
+            }
+        };
+
+        const setMotion = (enabled: boolean, remember = false) => {
+            motionOn = enabled;
+            document.documentElement.dataset.motion = enabled ? "on" : "off";
+            if (motionLabel)
+                motionLabel.textContent = enabled ? "FX: ON" : "FX: OFF";
+            motionButton?.setAttribute(
+                "aria-label",
+                enabled
+                    ? "Pause ambient animations"
+                    : "Play ambient animations",
+            );
+            if (remember) {
+                try {
+                    localStorage.setItem(
+                        "adriaan-motion",
+                        enabled ? "on" : "off",
+                    );
+                } catch {
+                    // The control still works when storage is unavailable.
+                }
+            }
+            if (!enabled) {
+                if (frame) cancelAnimationFrame(frame);
+                frame = 0;
+            }
+            updatePlayback();
+        };
+
+        motionButton?.addEventListener("click", () => {
+            setMotion(!motionOn, true);
+        });
+        document.addEventListener("visibilitychange", updatePlayback);
+        reducedMotion.addEventListener("change", (event) => {
+            if (event.matches) setMotion(false);
+        });
+
+        if (field) new ResizeObserver(resize).observe(field);
+        if (hero) {
+            new IntersectionObserver(([entry]) => {
+                visible = entry.isIntersecting;
+                updatePlayback();
+            }).observe(hero);
+        }
+
+        setMotion(motionOn);
+        resize();
+    }
+</script>
+
+<style>
+    .matrix-field {
+        position: absolute;
+        inset: 0;
+        overflow: clip;
+        pointer-events: none;
+    }
+
+    canvas {
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        opacity: 0.25;
+        mask-image: linear-gradient(to bottom, black, transparent 88%);
+    }
+
+    .grid-horizon {
+        position: absolute;
+        inset-inline: -30%;
+        inset-block-end: -26%;
+        block-size: 68%;
+        background-image:
+            linear-gradient(rgb(183 255 74 / 0.22) 1px, transparent 1px),
+            linear-gradient(90deg, rgb(93 239 255 / 0.2) 1px, transparent 1px);
+        background-size: 3rem 3rem;
+        transform: perspective(28rem) rotateX(62deg) translateY(0);
+        transform-origin: center bottom;
+        mask-image: linear-gradient(to bottom, transparent 8%, black 75%);
+        animation: grid-drift 2.4s linear infinite;
+    }
+
+    @keyframes grid-drift {
+        to {
+            transform: perspective(28rem) rotateX(62deg) translateY(3rem);
+        }
+    }
+
+    @media (forced-colors: active) {
+        .matrix-field {
+            display: none;
+        }
+    }
+</style>

@@ -1,107 +1,114 @@
 ---
-type Colors = "white" | "canary" | "pink" | "blue";
+import SectionHeader from "./SectionHeader.astro";
 
-const colors: Record<Colors, string> = {
-    // NCR carbonless paper colors (white, canary, pink, blue)
-    white: "#f5f5f5",
-    canary: "#fff9c4",
-    pink: "#f8d7e8",
-    blue: "#bbdefb",
-};
+type Accent = "phosphor" | "cyan" | "magenta" | "amber";
 
 interface Props {
     id: string;
-    color: Colors;
-    title?: string;
-    rotation: number;
+    index: string;
+    eyebrow: string;
+    title: string;
+    description?: string;
+    accent?: Accent;
 }
 
-const { id, color, title, rotation } = Astro.props;
-
-const c = colors[color];
+const {
+    id,
+    index,
+    eyebrow,
+    title,
+    description,
+    accent = "phosphor",
+} = Astro.props;
 ---
 
-<style define:vars={{ c }}>
-    .paper {
+<section
+    class={`terminal-section accent-${accent}`}
+    id={id}
+    tabindex={-1}
+    aria-labelledby={`${id}-title`}
+>
+    <div class="section-frame">
+        <SectionHeader
+            id={`${id}-title`}
+            index={index}
+            eyebrow={eyebrow}
+            title={title}
+            description={description}
+        />
+        <slot />
+    </div>
+</section>
+
+<style>
+    .terminal-section {
+        --section-accent: var(--phosphor);
         position: relative;
-        padding: var(--marginSize);
-        background: var(--c);
-        width: calc(100% - var(--marginSize) * 2);
-        max-width: 920px;
-        margin-bottom: var(--marginSize);
+        scroll-margin-top: 8rem;
+        border-block-end: 1px solid rgb(63 123 80 / 0.42);
+        content-visibility: auto;
+        contain-intrinsic-size: auto 50rem;
     }
 
-    .strip {
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        width: 20px;
-        background: var(--c);
-        background-image: radial-gradient(circle, var(--bg) 28%, var(--c) 29%);
-        background-size: 10px 30px;
-        background-repeat: repeat-y;
-        background-position: center;
-        z-index: 1;
+    .accent-cyan {
+        --section-accent: var(--cyan);
     }
 
-    .strip-left {
-        left: calc(var(--marginSize) * -1);
+    .accent-magenta {
+        --section-accent: var(--magenta);
     }
 
-    .strip-right {
-        right: calc(var(--marginSize) * -1);
+    .accent-amber {
+        --section-accent: var(--amber);
     }
 
-    /* Micro-perforation line on the inner edge of each strip */
-    .strip-left::after,
-    .strip-right::after {
+    .terminal-section::before {
         content: "";
         position: absolute;
-        top: 0;
-        bottom: 0;
-        width: 1px;
-        background-image: repeating-linear-gradient(
-            to bottom,
-            transparent 0 3px,
-            #999 3px 5px,
-            transparent 5px 8px
+        inset-block-start: 0;
+        inset-inline-start: var(--gutter);
+        inline-size: clamp(4rem, 12vw, 12rem);
+        block-size: 2px;
+        background: var(--section-accent);
+        box-shadow: 0 0 1.25rem var(--section-accent);
+    }
+
+    .section-frame {
+        inline-size: min(100%, var(--max-width));
+        margin-inline: auto;
+        padding: var(--section-space) var(--gutter);
+    }
+
+    #about {
+        background:
+            linear-gradient(
+                90deg,
+                rgb(183 255 74 / 0.035) 1px,
+                transparent 1px
+            ),
+            linear-gradient(rgb(183 255 74 / 0.035) 1px, transparent 1px);
+        background-size: 3rem 3rem;
+    }
+
+    #projects {
+        background: radial-gradient(
+            circle at 100% 0%,
+            rgb(93 239 255 / 0.07),
+            transparent 36rem
         );
     }
 
-    .strip-left::after {
-        right: 0;
+    #experience {
+        background: linear-gradient(
+            135deg,
+            rgb(255 91 220 / 0.045),
+            transparent 45%
+        );
     }
 
-    .strip-right::after {
-        left: 0;
-    }
-
-    .title {
-        text-wrap: nowrap;
-        text-align: center;
-        margin: var(--marginSize);
-    }
-
-    footer {
-        padding: var(--marginSize);
-        display: flex;
-        justify-content: flex-end;
-        /* From 48px to 56px */
-        font-size: clamp(3rem, 2.5rem + 2vw, 3.5rem);
-
-        a {
-            color: var(--fg);
-            text-decoration: none;
+    @media (max-width: 48rem) {
+        .terminal-section {
+            scroll-margin-top: 9rem;
         }
     }
 </style>
-
-<div class="paper" id={id} style={{ transform: `rotate(${rotation}deg)` }}>
-    <div class="strip strip-left"></div>
-    <div class="strip strip-right"></div>
-    {title && <h1 class="title">{title}</h1>}
-    <slot />
-    <footer>
-        <a href="#top" aria-label="Back to top">▲</a>
-    </footer>
-</div>

@@ -13,9 +13,33 @@ const { title, description, image } = Astro.props;
 <head>
     <meta charset="utf-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#030705" />
+    <meta name="color-scheme" content="dark" />
     <meta name="generator" content={Astro.generator} />
+    <link
+        rel="preload"
+        href="/fonts/DepartureMono-Regular.woff2"
+        as="font"
+        type="font/woff2"
+        crossorigin
+    />
     <title>{title}</title>
     <meta name="description" content={description} />
     <OpenGraph title={title} description={description} image={image} />
+    <script is:inline>
+        try {
+            const saved = localStorage.getItem("adriaan-motion");
+            const reduced = window.matchMedia(
+                "(prefers-reduced-motion: reduce)",
+            ).matches;
+            document.documentElement.dataset.motion = reduced
+                ? "off"
+                : saved === "on" || saved === "off"
+                  ? saved
+                  : "on";
+        } catch {
+            document.documentElement.dataset.motion = "on";
+        }
+    </script>
 </head>

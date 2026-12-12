@@ -1,20 +1,266 @@
-<nav id="top">
-    <ul>
-        <li><a href="#education">Education</a></li>
-        <li><a href="#experience">Experience</a></li>
-        <li><a href="#projects">Projects</a></li>
-    </ul>
-</nav>
+<header class="site-header">
+    <a class="brand" href="#top" aria-label="Adriaan.cc, back to top">
+        <span class="brand-mark">A//VB</span>
+        <span class="brand-copy">PERSONAL<br />MAINFRAME</span>
+    </a>
+
+    <nav aria-label="Primary">
+        <ul role="list">
+            <li>
+                <a href="#about" data-section-link aria-current="location">
+                    <span>01</span> About
+                </a>
+            </li>
+            <li>
+                <a href="#projects" data-section-link>
+                    <span>02</span> Projects
+                </a>
+            </li>
+            <li>
+                <a href="#experience" data-section-link>
+                    <span>03</span> Experience
+                </a>
+            </li>
+            <li>
+                <a href="#education" data-section-link>
+                    <span>04</span> Education
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <button
+        class="motion-toggle"
+        type="button"
+        data-motion-toggle
+        aria-label="Pause ambient animations"
+    >
+        <span class="status-light" aria-hidden="true"></span>
+        <span data-motion-label>FX: ON</span>
+    </button>
+</header>
+
+<script>
+    const links = Array.from(
+        document.querySelectorAll<HTMLAnchorElement>("[data-section-link]"),
+    );
+    const sections = links
+        .map((link) => document.querySelector(link.hash))
+        .filter((section): section is Element => Boolean(section));
+
+    const observer = new IntersectionObserver(
+        (entries) => {
+            const visible = entries
+                .filter((entry) => entry.isIntersecting)
+                .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+            if (!visible) return;
+            for (const link of links) {
+                if (link.hash === `#${visible.target.id}`) {
+                    link.setAttribute("aria-current", "location");
+                } else {
+                    link.removeAttribute("aria-current");
+                }
+            }
+        },
+        { rootMargin: "-18% 0px -62% 0px", threshold: [0, 0.1, 0.5] },
+    );
+
+    sections.forEach((section) => observer.observe(section));
+</script>
 
 <style>
-    ul {
-        list-style: none;
-        display: flex;
-        gap: 1rem;
-        padding: 8px;
+    .site-header {
+        position: fixed;
+        inset-block-start: 0;
+        inset-inline: 0;
+        z-index: 50;
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 1.5rem;
+        min-block-size: 5rem;
+        padding: 0.65rem var(--gutter);
+        border-block-end: 1px solid rgb(183 255 74 / 0.28);
+        background: rgb(3 7 5 / 0.9);
+        backdrop-filter: blur(1rem);
     }
 
-    a {
-        color: var(--fg);
+    .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        min-block-size: 2.75rem;
+        color: var(--phosphor);
+        text-decoration: none;
+    }
+
+    .brand-mark {
+        font-size: 1.5rem;
+        line-height: 1;
+        letter-spacing: -0.12em;
+        text-shadow: 0 0 1rem rgb(183 255 74 / 0.45);
+    }
+
+    .brand-copy {
+        color: var(--muted);
+        font-size: 0.625rem;
+        line-height: 1.15;
+        letter-spacing: 0.14em;
+    }
+
+    ul {
+        display: flex;
+        justify-content: center;
+        gap: clamp(0.25rem, 1vw, 1rem);
+        padding: 0;
+        list-style: none;
+    }
+
+    nav a {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        min-block-size: 2.75rem;
+        padding: 0.5rem 0.65rem;
+        color: var(--muted);
+        font-size: 0.75rem;
+        letter-spacing: 0.04em;
+        text-decoration: none;
+        text-transform: uppercase;
+    }
+
+    nav a span {
+        color: var(--muted);
+        font-size: 0.625rem;
+    }
+
+    nav a::before {
+        content: "";
+        position: absolute;
+        inset-inline: 0.65rem;
+        inset-block-end: 0.2rem;
+        block-size: 0.125rem;
+        background: var(--phosphor);
+        scale: 0 1;
+        transform-origin: left;
+        transition: scale 160ms ease-out;
+    }
+
+    nav a:hover,
+    nav a[aria-current="location"] {
+        color: var(--phosphor);
+    }
+
+    nav a[aria-current="location"]::before,
+    nav a:hover::before {
+        scale: 1;
+    }
+
+    .motion-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-block-size: 2.75rem;
+        padding: 0.5rem 0.75rem;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--phosphor);
+        font-size: 0.6875rem;
+        letter-spacing: 0.05em;
+        cursor: pointer;
+    }
+
+    .motion-toggle:hover {
+        border-color: var(--phosphor);
+        background: var(--raised);
+    }
+
+    .status-light {
+        inline-size: 0.5rem;
+        block-size: 0.5rem;
+        background: currentColor;
+        box-shadow: 0 0 0.65rem currentColor;
+    }
+
+    html[data-motion="off"] .motion-toggle {
+        color: var(--muted);
+    }
+
+    html[data-motion="off"] .status-light {
+        background: transparent;
+        border: 1px solid currentColor;
+        box-shadow: none;
+    }
+
+    @media (max-width: 62rem) {
+        .site-header {
+            grid-template-areas:
+                "brand motion"
+                "nav nav";
+            grid-template-columns: 1fr auto;
+            gap: 0.35rem 1rem;
+            padding-block: 0.5rem;
+        }
+
+        .brand {
+            grid-area: brand;
+        }
+
+        nav {
+            grid-area: nav;
+        }
+
+        .motion-toggle {
+            grid-area: motion;
+        }
+
+        ul {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0;
+        }
+
+        nav a {
+            justify-content: center;
+            padding-inline: 0.25rem;
+        }
+    }
+
+    @media (max-width: 30rem) {
+        .brand-copy {
+            display: none;
+        }
+
+        ul {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        nav a {
+            flex-direction: column;
+            gap: 0;
+            min-block-size: 3rem;
+            font-size: 0.625rem;
+            line-height: 1.35;
+        }
+
+        nav a span {
+            font-size: 0.5625rem;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        nav a::before {
+            transition: none;
+        }
+    }
+
+    @media (forced-colors: active) {
+        .site-header,
+        .motion-toggle {
+            border-color: CanvasText;
+            background: Canvas;
+        }
     }
 </style>
